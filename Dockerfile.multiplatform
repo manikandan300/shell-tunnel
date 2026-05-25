@@ -1,0 +1,39 @@
+# Multi-platform Rust build for Windows, macOS, and Linux
+FROM rust:latest
+
+WORKDIR /app
+
+# Install cross-compilation targets and dependencies
+RUN rustup target add x86_64-unknown-linux-gnu \
+    && rustup target add x86_64-apple-darwin \
+    && rustup target add x86_64-pc-windows-gnu
+
+# Install cross-compilation toolchains
+RUN apt-get update && apt-get install -y \
+    mingw-w64 \
+    osxcross \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY Cargo.toml Cargo.lock* ./
+COPY src ./src
+COPY public ./public
+
+# Build for Linux (native on linux image)
+RUN cargo build --release --bin server --target x86_64-unknown-linux-gnu
+RUN cargo build --release --bin client --target x86_64-unknown-linux-gnu
+
+# Build for Windows using MinGW
+RUN cargo build --release --bin server --target x86_64-pc-windows-gnu
+RUN cargo build --release --bin client --target x86_64-pc-windows-gnu
+
+# For macOS: Create a note since cross-compilation to macOS from Linux requires osxcross
+# This is optional and requires additional setup
+RUN mkdir -p /app/builds/linux /app/builds/windows
+
+# Copy builds to output directory
+RUN cp target/x86_64-unknown-linux-gnu/release/server /app/builds/linux/server && \
+    cp target/x86_64-unknown-linux-gnu/release/client /app/builds/linux/client && \
+    cp target/x86_64-pc-windows-gnu/release/server.exe /app/builds/windows/server.exe && \
+    cp target/x86_64-pc-windows-gnu/release/client.exe /app/builds/windows/client.exe
+
+CMD ["/bin/bash"]

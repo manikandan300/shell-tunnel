@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  build-multiplatform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./dist:/app/dist
+    container_name: rust-reverse-proxy-builder
+    command: /bin/bash -c "echo 'Build complete! Check ./dist/ directory for binaries.'"

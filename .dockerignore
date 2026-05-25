@@ -1,0 +1,14 @@
+target/
+.git/
+.gitignore
+*.md
+node_modules/
+.env
+.env.local
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
